@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CodeEditor } from "@/components/learn/code-editor";
 import { InlineText, TheoryPanel } from "@/components/learn/theory-panel";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -21,6 +21,8 @@ interface LessonPlayerProps {
   language: Language;
   nextLesson?: { id: string; title: string };
   alreadyCompleted: boolean;
+  /** Draft kode terakhir dari server, per exercise. */
+  initialCodes?: Record<string, string>;
 }
 
 interface CompletionBadge {
@@ -45,6 +47,7 @@ export function LessonPlayer({
   language,
   nextLesson,
   alreadyCompleted,
+  initialCodes,
 }: LessonPlayerProps) {
   const router = useRouter();
   const { push } = useToast();
@@ -52,8 +55,12 @@ export function LessonPlayer({
 
   const [activeId, setActiveId] = useState(lesson.exercises[0]?.id ?? "");
   const [codes, setCodes] = useState<Record<string, string>>(() =>
-    Object.fromEntries(lesson.exercises.map((e) => [e.id, e.starterCode])),
+    Object.fromEntries(
+      lesson.exercises.map((e) => [e.id, initialCodes?.[e.id] ?? e.starterCode]),
+    ),
   );
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle");
+  const autosaveMounted = useRef(false);
   const [results, setResults] = useState<Record<string, RunnerResponse | undefined>>({});
   const [hintCounts, setHintCounts] = useState<Record<string, number>>({});
   const [solutionFor, setSolutionFor] = useState<string | null>(null);
@@ -74,6 +81,28 @@ export function LessonPlayer({
     isExerciseSolved(results[e.id], e.tests.length),
   ).length;
   const hintsShown = hintCounts[active?.id ?? ""] ?? 0;
+
+  // Autosave draft kode, debounce 1,5 detik setelah terakhir mengetik.
+  useEffect(() => {
+    if (!autosaveMounted.current) {
+      autosaveMounted.current = true;
+      return;
+    }
+    setSaveState("saving");
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch("/api/progress/save", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pathId, lessonId: lesson.id, codes }),
+        });
+        setSaveState(res.ok ? "saved" : "idle");
+      } catch {
+        setSaveState("idle");
+      }
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [codes, lesson.id, pathId]);
 
   if (!active) return null;
 
@@ -296,6 +325,16 @@ export function LessonPlayer({
                 <Button variant="ghost" size="sm" onClick={resetCode} disabled={isRunning}>
                   Reset
                 </Button>
+                <span
+                  aria-live="polite"
+                  className="font-mono text-[10px] text-muted"
+                >
+                  {saveState === "saving"
+                    ? "menyimpan draft..."
+                    : saveState === "saved"
+                      ? "draft tersimpan"
+                      : ""}
+                </span>
                 <button
                   onClick={() => setSolutionFor(solutionFor === active.id ? null : active.id)}
                   className="ml-auto font-display text-[11px] font-bold text-muted transition-colors hover:text-warning"

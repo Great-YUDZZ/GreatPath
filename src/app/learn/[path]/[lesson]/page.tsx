@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { LessonPlayer } from "@/components/learn/lesson-player";
 import { requireUser } from "@/lib/auth/guards";
-import { getCompletedByPath } from "@/lib/db/queries";
+import { getCompletedByPath, getLessonDraft } from "@/lib/db/queries";
 import {
   findLesson,
   getNextLesson,
@@ -36,6 +36,7 @@ export default async function LearnPage({
   }
 
   const next = getNextLesson(found.path, lessonId);
+  const draft = await getLessonDraft(user.id, lessonId);
 
   return (
     <LessonPlayer
@@ -44,6 +45,7 @@ export default async function LearnPage({
       pathTitle={found.path.title}
       stageTitle={found.stage.title}
       language={found.path.language}
+      initialCodes={draft ?? undefined}
       nextLesson={
         next ? { id: next.lesson.id, title: next.lesson.title } : undefined
       }

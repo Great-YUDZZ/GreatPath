@@ -67,3 +67,38 @@ export async function getCertificateIssuedAt(
     .limit(1);
   return rows[0]?.issuedAt ?? null;
 }
+
+/** Draft kode terakhir yang di-autosave untuk satu lesson. */
+export async function getLessonDraft(
+  userId: string,
+  lessonId: string,
+): Promise<Record<string, string> | null> {
+  const rows = await db
+    .select({ lastCode: lessonProgress.lastCode })
+    .from(lessonProgress)
+    .where(
+      and(
+        eq(lessonProgress.userId, userId),
+        eq(lessonProgress.lessonId, lessonId),
+      ),
+    )
+    .limit(1);
+
+  const raw = rows[0]?.lastCode;
+  if (!raw) return null;
+
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return null;
+    }
+    const result: Record<string, string> = {};
+    for (const [key, value] of Object.entries(parsed)) {
+      if (typeof value === "string") result[key] = value;
+    }
+    return Object.keys(result).length > 0 ? result : null;
+  } catch {
+    // Draft lama atau korup: abaikan saja, user mulai dari starter code.
+    return null;
+  }
+}

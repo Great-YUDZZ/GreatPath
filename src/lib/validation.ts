@@ -43,7 +43,14 @@ export const completeLessonSchema = z.object({
 export const saveProgressSchema = z.object({
   pathId: z.string().min(1).max(32),
   lessonId: z.string().min(1).max(64),
-  code: z.string().max(20_000),
+  codes: z
+    .record(z.string().max(64), z.string().max(20_000))
+    .refine((value) => Object.keys(value).length <= 20, {
+      message: "Terlalu banyak draft kode.",
+    })
+    .refine((value) => JSON.stringify(value).length <= 100_000, {
+      message: "Draft kode terlalu besar.",
+    }),
 });
 
 export type RegisterInput = z.infer<typeof registerSchema>;
