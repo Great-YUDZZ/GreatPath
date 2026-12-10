@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { LoginForm } from "@/components/auth/login-form";
+import { getCurrentUser } from "@/lib/auth/guards";
 
 export const metadata: Metadata = { title: "Masuk" };
 
@@ -11,6 +13,10 @@ export default async function LoginPage({
   searchParams: Promise<{ next?: string }>;
 }) {
   const { next } = await searchParams;
+
+  // Cek ke database, bukan hanya cookie: cookie basi tidak boleh memicu loop.
+  const user = await getCurrentUser();
+  if (user) redirect("/dashboard");
 
   return (
     <AuthShell

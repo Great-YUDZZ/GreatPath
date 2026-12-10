@@ -7,7 +7,6 @@ import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth/session";
  */
 
 const PROTECTED_PREFIXES = ["/dashboard", "/learn", "/certificate"];
-const AUTH_PAGES = ["/login", "/register"];
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -25,19 +24,9 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  if (session && AUTH_PAGES.includes(pathname)) {
-    return NextResponse.redirect(new URL("/dashboard", request.url));
-  }
-
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: [
-    "/dashboard/:path*",
-    "/learn/:path*",
-    "/certificate/:path*",
-    "/login",
-    "/register",
-  ],
+  matcher: ["/dashboard/:path*", "/learn/:path*", "/certificate/:path*"],
 };

@@ -30,7 +30,7 @@ export default async function DashboardPage() {
     { label: "Total XP", value: formatNumber(user.xp), icon: "xp-bolt" as const, color: "text-xp-gold" },
     { label: "Streak", value: `${user.streakCount} hari`, icon: "streak-flame" as const, color: "text-streak-orange" },
     { label: "Streak terbaik", value: `${user.longestStreak} hari`, icon: "streak-freeze" as const, color: "text-freeze-ice" },
-    { label: "Lesson selesai", value: String(completed.size), icon: "check-complete" as const, color: "text-success" },
+    { label: "Lesson selesai", value: String(completed.size), icon: "trophy-league" as const, color: "text-success" },
   ];
 
   return (
