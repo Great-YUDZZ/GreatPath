@@ -57,9 +57,10 @@ self.onmessage = async (event) => {
   const wrapped = `
     "use strict";
     return (async () => {
-      const __gpOutput = __gpLogs.join("\\n");
+      let __gpOutput = "";
       const __gpResults = [];
       async function __gpTest(id, name, fn) {
+        __gpOutput = __gpLogs.join("\\n");
         try {
           await fn();
           __gpResults.push({ id, name, passed: true });
