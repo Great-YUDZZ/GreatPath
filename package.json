@@ -1,0 +1,60 @@
+{
+  "name": "greatpath",
+  "version": "0.1.0",
+  "private": true,
+  "description": "GreatPath · platform learning path coding interaktif, praktek-first dengan gamifikasi.",
+  "scripts": {
+    "dev": "node node_modules/next/dist/bin/next dev",
+    "build": "node node_modules/next/dist/bin/next build",
+    "start": "node node_modules/next/dist/bin/next start",
+    "typecheck": "node node_modules/typescript/bin/tsc --noEmit",
+    "db:generate": "node node_modules/drizzle-kit/bin.cjs generate",
+    "db:migrate": "node node_modules/drizzle-kit/bin.cjs migrate",
+    "db:push": "node node_modules/drizzle-kit/bin.cjs push",
+    "db:studio": "node node_modules/drizzle-kit/bin.cjs studio",
+    "content:validate": "node node_modules/tsx/dist/cli.mjs scripts/validate-content.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Great-YUDZZ/GreatPath.git"
+  },
+  "keywords": [
+    "learning-path",
+    "coding",
+    "nextjs",
+    "education"
+  ],
+  "author": "Great-YUDZZ",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Great-YUDZZ/GreatPath/issues"
+  },
+  "homepage": "https://github.com/Great-YUDZZ/GreatPath#readme",
+  "dependencies": {
+    "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/lang-python": "^6.2.1",
+    "@uiw/react-codemirror": "^4.25.14",
+    "bcryptjs": "^3.0.3",
+    "clsx": "^2.1.1",
+    "drizzle-orm": "^0.45.4",
+    "framer-motion": "^15.0.2",
+    "gsap": "^3.15.1",
+    "jose": "^6.3.1",
+    "mysql2": "^3.26.6",
+    "next": "^15.5.29",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwind-merge": "^3.7.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "drizzle-kit": "^0.31.11",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  }
+}

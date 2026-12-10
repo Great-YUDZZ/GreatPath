@@ -1,0 +1,169 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArtIcon, Icon } from "@/components/ui/icon";
+import { ButtonLink } from "@/components/ui/button";
+import { ProgressRing } from "@/components/ui/progress-ring";
+import { requireUser } from "@/lib/auth/guards";
+import {
+  getCompletedLessonIds,
+  getUserBadgeIds,
+  getUserCertificatePathIds,
+} from "@/lib/db/queries";
+import { BADGES } from "@/lib/gamification/badges";
+import {
+  computePathCompletion,
+  getFlatLessons,
+  getPaths,
+  getPathTotals,
+} from "@/lib/content/loader";
+import { formatNumber } from "@/lib/utils";
+
+export const metadata: Metadata = { title: "Dashboard" };
+
+export default async function DashboardPage() {
+  const user = await requireUser();
+  const completed = await getCompletedLessonIds(user.id);
+  const earnedBadges = await getUserBadgeIds(user.id);
+  const certifiedPaths = await getUserCertificatePathIds(user.id);
+
+  const stats = [
+    { label: "Total XP", value: formatNumber(user.xp), icon: "xp-bolt" as const, color: "text-xp-gold" },
+    { label: "Streak", value: `${user.streakCount} hari`, icon: "streak-flame" as const, color: "text-streak-orange" },
+    { label: "Streak terbaik", value: `${user.longestStreak} hari`, icon: "streak-freeze" as const, color: "text-freeze-ice" },
+    { label: "Lesson selesai", value: String(completed.size), icon: "check-complete" as const, color: "text-success" },
+  ];
+
+  return (
+    <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+      <header className="mb-8">
+        <h1 className="font-display text-3xl font-extrabold text-text-primary sm:text-4xl">
+          Halo, {user.name}
+        </h1>
+        <p className="mt-1 text-sm text-secondary">
+          Ini rangkuman perjalanan belajarmu. Sedikit tiap hari lebih baik dari banyak sekali lalu berhenti.
+        </p>
+      </header>
+
+      {/* Stats */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {stats.map((stat) => (
+          <div key={stat.label} className="rounded-card border border-border-primary bg-graphite p-4">
+            <span className={`inline-flex ${stat.color}`}>
+              <ArtIcon category="gamification" name={stat.icon} size={24} />
+            </span>
+            <p className="mt-2 font-display text-xl font-extrabold text-text-primary">
+              {stat.value}
+            </p>
+            <p className="text-[11px] text-muted">{stat.label}</p>
+          </div>
+        ))}
+      </div>
+
+      {/* Paths */}
+      <section className="mt-10">
+        <h2 className="mb-4 font-display text-lg font-extrabold text-text-primary">
+          Learning path
+        </h2>
+        <div className="grid gap-4 md:grid-cols-2">
+          {getPaths().map((path) => {
+            const totals = getPathTotals(path);
+            const completion = computePathCompletion(path, completed);
+            const flat = getFlatLessons(path);
+            const current = flat.find((f) => !completed.has(f.lesson.id));
+
+            return (
+              <article key={path.id} className="rounded-card border border-border-primary bg-graphite p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <ArtIcon category="tracks" name={path.trackIcon} size={28} />
+                    <div>
+                      <h3 className="font-display text-base font-extrabold text-text-primary">
+                        {path.title}
+                      </h3>
+                      <p className="font-mono text-[11px] text-muted">
+                        {completion.completedLessons}/{totals.lessons} lesson · {completion.completedStages}/{totals.stages} stage
+                      </p>
+                    </div>
+                  </div>
+                  <ProgressRing
+                    value={completion.completedLessons}
+                    total={totals.lessons}
+                    size={48}
+                    strokeWidth={5}
+                  />
+                </div>
+                <div className="mt-4 flex flex-wrap items-center gap-2">
+                  {current ? (
+                    <ButtonLink href={`/learn/${path.id}/${current.lesson.id}`} size="sm">
+                      Lanjut belajar
+                    </ButtonLink>
+                  ) : (
+                    <ButtonLink href={`/courses/${path.id}`} size="sm" variant="gold">
+                      Path selesai
+                    </ButtonLink>
+                  )}
+                  <Link
+                    href={`/courses/${path.id}`}
+                    className="font-display text-xs font-bold text-muted hover:text-text-primary"
+                  >
+                    Lihat roadmap
+                  </Link>
+                  {certifiedPaths.has(path.id) ? (
+                    <Link
+                      href={`/certificate/${path.id}`}
+                      className="font-display text-xs font-bold text-xp-gold hover:underline"
+                    >
+                      Sertifikat
+                    </Link>
+                  ) : null}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Badges */}
+      <section className="mt-10">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="font-display text-lg font-extrabold text-text-primary">
+            Badge
+          </h2>
+          <span className="font-mono text-[11px] text-muted">
+            {earnedBadges.size}/{BADGES.length} terkumpul
+          </span>
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          {BADGES.map((badge) => {
+            const earned = earnedBadges.has(badge.id);
+            return (
+              <div
+                key={badge.id}
+                className={`flex flex-col items-center rounded-card border p-4 text-center ${
+                  earned
+                    ? "border-xp-gold/30 bg-graphite"
+                    : "border-border-primary bg-graphite/60"
+                }`}
+              >
+                <span className={earned ? "" : "opacity-25 grayscale"}>
+                  <ArtIcon category="badges" name={badge.icon} size={52} />
+                </span>
+                <p className={`mt-2 font-display text-xs font-bold ${earned ? "text-text-primary" : "text-muted"}`}>
+                  {badge.name}
+                </p>
+                <p className="mt-0.5 text-[10px] leading-snug text-muted">
+                  {badge.description}
+                </p>
+                {earned ? (
+                  <span className="mt-2 inline-flex items-center gap-1 font-mono text-[9px] text-xp-gold">
+                    <Icon name="check-complete" size={10} /> dimiliki
+                  </span>
+                ) : null}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    </div>
+  );
+}

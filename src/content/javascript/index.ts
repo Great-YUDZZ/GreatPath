@@ -1,0 +1,14 @@
+import type { LearningPath } from "@/lib/content/types";
+import { javascriptStage1 } from "./stage-01-basics";
+
+export const javascriptPath: LearningPath = {
+  id: "javascript",
+  title: "JavaScript Fundamentals",
+  tagline: "Bahasa web, dari dasar sampai async.",
+  description:
+    "Jalur JavaScript untuk pemula: dasar bahasa, logika, fungsi dan object, array, async, lalu project mini. Cocok sebagai fondasi web development.",
+  language: "javascript",
+  accent: "gold",
+  trackIcon: "track-frontend",
+  stages: [javascriptStage1],
+};

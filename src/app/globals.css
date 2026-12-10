@@ -1,0 +1,222 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ */
+/* PathForge Learning Design System · Fonts                             */
+/* ------------------------------------------------------------------ */
+@font-face {
+  font-family: "Nunito";
+  src: url("/fonts/Nunito-Variable.ttf") format("truetype");
+  font-weight: 200 1000;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Varela Round";
+  src: url("/fonts/VarelaRound-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/JetBrainsMono-Variable.ttf") format("truetype");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ------------------------------------------------------------------ */
+/* PathForge tokens                                                    */
+/* ------------------------------------------------------------------ */
+@theme {
+  --font-display: "Nunito", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Varela Round", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Colors · PathForge Dark */
+  --color-charcoal: #252627;
+  --color-graphite: #2d2e2f;
+  --color-elevated: #353739;
+  --color-code-editor: #1e1e1e;
+  --color-progress-track: #424548;
+  --color-border-primary: #3b3e41;
+  --color-strong: #4e5257;
+  --color-control: #7c828a;
+  --color-text-primary: #eceeef;
+  --color-secondary: #b2b6bc;
+  --color-muted: #9aa0a8;
+  --color-cta: #166e96;
+  --color-cta-hover: #1d82b0;
+  --color-cta-shadow: #0f4b68;
+  --color-cyan-bright: #38bdf2;
+  --color-ai-magenta: #c2185b;
+  --color-streak-orange: #f27435;
+  --color-xp-gold: #fcad00;
+  --color-energy-indigo: #9b98e6;
+  --color-heart-coral: #ff7a7a;
+  --color-freeze-ice: #69aeff;
+  --color-success: #17c986;
+  --color-success-bg: #15382b;
+  --color-warning: #ffd166;
+  --color-warning-bg: #3e3116;
+  --color-danger: #ff8a8a;
+  --color-danger-bg: #421d22;
+  --color-info: #6cd2fa;
+  --color-info-bg: #183344;
+
+  /* Radii */
+  --radius-control: 8px;
+  --radius-button: 12px;
+  --radius-card: 16px;
+  --radius-node: 18px;
+  --radius-editor: 20px;
+}
+
+/* Non-utility tokens */
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --control-h-sm: 36px;
+  --control-h-md: 44px;
+  --control-h-lg: 50px;
+  --border-width: 2px;
+  --lip-height: 4px;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+  body {
+    background: var(--color-charcoal);
+    color: var(--color-text-primary);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.015em;
+  }
+  code,
+  pre,
+  kbd,
+  samp {
+    font-family: var(--font-mono);
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--color-cyan-bright) 32%, transparent);
+    color: #ffffff;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-cyan-bright);
+    outline-offset: 2px;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-strong) transparent;
+  }
+}
+
+@layer components {
+  /* Tactile 3D button physics from the PathForge design system */
+  .tactile {
+    position: relative;
+    border-radius: var(--radius-button);
+    box-shadow: 0 var(--lip-height) 0 0 var(--color-cta-shadow);
+    transition:
+      transform 100ms ease,
+      box-shadow 100ms ease,
+      background-color 150ms ease;
+  }
+  .tactile:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 0 var(--color-cta-shadow);
+  }
+  .tactile:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* Hexagonal badge frame */
+  .hex-clip {
+    clip-path: polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+  }
+
+  /* Dotted serpentine path line */
+  .path-dotted {
+    background-image: radial-gradient(
+      circle,
+      var(--color-strong) 2px,
+      transparent 2.5px
+    );
+    background-size: 10px 10px;
+    background-repeat: repeat-y;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* CodeMirror · selaras PathForge                                      */
+/* ------------------------------------------------------------------ */
+.gp-editor .cm-editor {
+  background: var(--color-code-editor);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+.gp-editor .cm-editor.cm-focused {
+  outline: none;
+}
+.gp-editor .cm-scroller {
+  line-height: 1.65;
+}
+.gp-editor .cm-gutters {
+  background: var(--color-code-editor);
+  border-right: 1px solid rgba(255, 255, 255, 0.05);
+  color: var(--color-muted);
+}
+.gp-editor .cm-activeLine,
+.gp-editor .cm-activeLineGutter {
+  background: rgba(255, 255, 255, 0.035);
+}
+.gp-editor .cm-content {
+  padding: 10px 0;
+}
+.gp-editor .cm-cursor {
+  border-left-color: var(--color-cyan-bright);
+}
+
+/* ------------------------------------------------------------------ */
+/* Print · sertifikat                                                  */
+/* ------------------------------------------------------------------ */
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff;
+  }
+  main {
+    padding: 0 !important;
+  }
+  .certificate-sheet {
+    border: none !important;
+    border-radius: 0 !important;
+  }
+}
