@@ -1,5 +1,6 @@
 import type { LearningPath } from "@/lib/content/types";
 import { javascriptStage1 } from "./stage-01-basics";
+import { javascriptStage2 } from "./stage-02-logic";
 
 export const javascriptPath: LearningPath = {
   id: "javascript",
@@ -10,5 +11,5 @@ export const javascriptPath: LearningPath = {
   language: "javascript",
   accent: "gold",
   trackIcon: "track-frontend",
-  stages: [javascriptStage1],
+  stages: [javascriptStage1, javascriptStage2],
 };

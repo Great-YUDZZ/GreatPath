@@ -36,9 +36,6 @@ function checkPath(path: LearningPath) {
       if (slugs.has(lesson.slug)) fail(`${where}: slug "${lesson.slug}" duplikat.`);
       slugs.add(lesson.slug);
 
-      if (lesson.stageId !== undefined) {
-        // field lama, tidak dipakai lagi
-      }
       if (lesson.order !== lessonIndex + 1) {
         warnings.push(`${where}: order ${lesson.order} tidak berurutan (${lessonIndex + 1}).`);
       }
