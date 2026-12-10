@@ -1,9 +1,13 @@
+import { execFileSync } from "node:child_process";
 import { getPaths } from "../src/lib/content/loader";
-import type { LearningPath } from "../src/lib/content/types";
+import type { Exercise, LearningPath } from "../src/lib/content/types";
 
 /**
- * Validator kurikulum: dijalankan di CI/lokal untuk memastikan semua
- * lesson dan exercise konsisten sebelum konten baru di-push.
+ * Validator kurikulum GreatPath.
+ *
+ * 1. Cek struktur: id unik, ada exercise, ada test, ada hint.
+ * 2. Cek kualitas: setiap SOLUSI resmi dijalankan terhadap test-nya sendiri.
+ *    Python divalidasi lewat `python3`, JavaScript lewat Node Function.
  *
  * Jalankan: npm run content:validate
  */
@@ -15,19 +19,88 @@ function fail(message: string) {
   errors.push(message);
 }
 
-function checkPath(path: LearningPath) {
+/** Jalankan solusi Python + test-nya di python3 lokal. */
+function checkPythonExercise(exercise: Exercise): string | null {
+  const tests = exercise.tests.map((t) => `exec(${JSON.stringify(t.code)}, _ns)`).join("\n");
+  const script = `
+import io, contextlib, json
+_buf = io.StringIO()
+_ns = {}
+with contextlib.redirect_stdout(_buf):
+    exec(${JSON.stringify(exercise.solution)}, _ns)
+_ns["_gp_output"] = _buf.getvalue().rstrip("\\n")
+${tests}
+`;
+  try {
+    execFileSync("python3", ["-c", script], {
+      encoding: "utf8",
+      timeout: 5000,
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    return null;
+  } catch (err) {
+    const e = err as { stderr?: string; message?: string };
+    return (e.stderr || e.message || "gagal").trim().split("\n").slice(-4).join("\n");
+  }
+}
+
+/** Jalankan solusi JavaScript + test-nya di Node dengan harness yang sama seperti worker. */
+async function checkJsExercise(exercise: Exercise): Promise<string | null> {
+  const logs: string[] = [];
+  const fakeConsole = {
+    log: (...args: unknown[]) => logs.push(args.map((a) => String(a)).join(" ")),
+    info: (...args: unknown[]) => logs.push(args.map((a) => String(a)).join(" ")),
+    warn: (...args: unknown[]) => logs.push(args.map((a) => String(a)).join(" ")),
+    error: (...args: unknown[]) => logs.push(args.map((a) => String(a)).join(" ")),
+  };
+  const testEntries = exercise.tests
+    .map(
+      (t) =>
+        `__gpTest(${JSON.stringify(t.id)}, ${JSON.stringify(t.name)}, async () => {\n${t.code}\n});`,
+    )
+    .join("\n");
+  const wrapped = `
+    "use strict";
+    return (async () => {
+      let __gpOutput = "";
+      const __gpResults = [];
+      async function __gpTest(id, name, fn) {
+        __gpOutput = __gpLogs.join("\\n");
+        try { await fn(); __gpResults.push({ id, name, passed: true }); }
+        catch (err) { __gpResults.push({ id, name, passed: false, message: String((err && err.message) || err) }); }
+      }
+      ${exercise.solution}
+      ${testEntries}
+      return __gpResults;
+    })();
+  `;
+  try {
+    const fn = new Function("console", "__gpLogs", wrapped) as (
+      c: unknown,
+      l: string[],
+    ) => Promise<Array<{ passed: boolean; message?: string; name: string }>>;
+    const results = await fn(fakeConsole, logs);
+    const failed = results.filter((r) => !r.passed);
+    if (failed.length > 0) {
+      return failed.map((r) => `${r.name}: ${r.message}`).join("\n");
+    }
+    return null;
+  } catch (err) {
+    return (err as Error).message;
+  }
+}
+
+async function checkPath(path: LearningPath) {
   const lessonIds = new Set<string>();
   const slugs = new Set<string>();
   let totalExercises = 0;
 
   if (path.stages.length === 0) fail(`${path.id}: path tanpa stage.`);
 
-  path.stages.forEach((stage, stageIndex) => {
-    if (stage.lessons.length === 0) {
-      fail(`${path.id}/${stage.id}: stage tanpa lesson.`);
-    }
+  for (const stage of path.stages) {
+    if (stage.lessons.length === 0) fail(`${path.id}/${stage.id}: stage tanpa lesson.`);
 
-    stage.lessons.forEach((lesson, lessonIndex) => {
+    for (const lesson of stage.lessons) {
       const where = `${path.id}/${stage.id}/${lesson.id}`;
 
       if (lessonIds.has(lesson.id)) fail(`${where}: id lesson duplikat.`);
@@ -36,15 +109,12 @@ function checkPath(path: LearningPath) {
       if (slugs.has(lesson.slug)) fail(`${where}: slug "${lesson.slug}" duplikat.`);
       slugs.add(lesson.slug);
 
-      if (lesson.order !== lessonIndex + 1) {
-        warnings.push(`${where}: order ${lesson.order} tidak berurutan (${lessonIndex + 1}).`);
-      }
       if (lesson.xpReward <= 0) fail(`${where}: xpReward harus > 0.`);
       if (lesson.theory.length === 0) fail(`${where}: theory kosong.`);
       if (lesson.exercises.length === 0) fail(`${where}: tidak ada exercise.`);
 
       const exerciseIds = new Set<string>();
-      lesson.exercises.forEach((exercise) => {
+      for (const exercise of lesson.exercises) {
         totalExercises += 1;
         if (exerciseIds.has(exercise.id)) {
           fail(`${where}: id exercise duplikat: ${exercise.id}`);
@@ -54,31 +124,45 @@ function checkPath(path: LearningPath) {
         if (!exercise.starterCode.trim()) fail(`${where}/${exercise.id}: starterCode kosong.`);
         if (!exercise.solution.trim()) fail(`${where}/${exercise.id}: solution kosong.`);
         if (exercise.tests.length === 0) fail(`${where}/${exercise.id}: tidak ada test.`);
-        if (exercise.hints.length === 0) {
-          warnings.push(`${where}/${exercise.id}: tanpa hint.`);
-        }
-      });
-    });
+        if (exercise.hints.length === 0) warnings.push(`${where}/${exercise.id}: tanpa hint.`);
 
-    if (stageIndex > 0 && stage.lessons.length < 3) {
-      warnings.push(`${path.id}/${stage.id}: hanya ${stage.lessons.length} lesson.`);
+        // Solusi harus lolos test-nya sendiri.
+        if (exercise.tests.length > 0 && exercise.solution.trim()) {
+          const problem =
+            path.language === "python"
+              ? checkPythonExercise(exercise)
+              : await checkJsExercise(exercise);
+          if (problem) {
+            fail(
+              `${where}/${exercise.id}: solusi tidak lolos test.\n      ${problem.replace(/\n/g, "\n      ")}`,
+            );
+          }
+        }
+      }
     }
-  });
+  }
 
   console.log(
     `  ${path.id.padEnd(12)} ${path.stages.length} stage, ${lessonIds.size} lesson, ${totalExercises} exercise`,
   );
 }
 
-console.log("Validasi kurikulum GreatPath...");
-for (const path of getPaths()) checkPath(path);
+async function main() {
+  console.log("Validasi kurikulum GreatPath...");
+  for (const path of getPaths()) await checkPath(path);
 
-for (const warning of warnings) console.warn(`  WARN  ${warning}`);
+  for (const warning of warnings) console.warn(`  WARN  ${warning}`);
 
-if (errors.length > 0) {
-  console.error(`\n${errors.length} error ditemukan:`);
-  for (const error of errors) console.error(`  ERROR ${error}`);
-  process.exit(1);
+  if (errors.length > 0) {
+    console.error(`\n${errors.length} error ditemukan:`);
+    for (const error of errors) console.error(`  ERROR ${error}`);
+    process.exit(1);
+  }
+
+  console.log(`\nOK. ${warnings.length} warning, 0 error.`);
 }
 
-console.log(`\nOK. ${warnings.length} warning, 0 error.`);
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
