@@ -70,6 +70,7 @@
   --radius-card: 16px;
   --radius-node: 18px;
   --radius-editor: 20px;
+  --radius-pill: 999px;
 }
 
 /* Non-utility tokens */
