@@ -4,7 +4,9 @@ import { ArtIcon, Icon } from "@/components/ui/icon";
 import { ButtonLink } from "@/components/ui/button";
 import { ProgressRing } from "@/components/ui/progress-ring";
 import { requireUser } from "@/lib/auth/guards";
+import { readSession } from "@/lib/auth/cookies";
 import {
+  getActiveSessions,
   getCompletedLessonIds,
   getUserBadgeIds,
   getUserCertificatePathIds,
@@ -20,11 +22,43 @@ import { formatNumber } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
+function describeUserAgent(ua: string | null): string {
+  if (!ua) return "Perangkat tidak dikenal";
+  const browser = ua.includes("Edg/")
+    ? "Edge"
+    : ua.includes("Firefox/")
+      ? "Firefox"
+      : ua.includes("Chrome/")
+        ? "Chrome"
+        : ua.includes("Safari/")
+          ? "Safari"
+          : "Browser";
+  const os = ua.includes("Windows")
+    ? "Windows"
+    : ua.includes("Android")
+      ? "Android"
+      : ua.includes("iPhone") || ua.includes("iPad")
+        ? "iOS"
+        : ua.includes("Mac OS")
+          ? "macOS"
+          : ua.includes("Linux")
+            ? "Linux"
+            : "";
+  return os ? `${browser} · ${os}` : browser;
+}
+
+const dateTimeFormat = new Intl.DateTimeFormat("id-ID", {
+  dateStyle: "medium",
+  timeStyle: "short",
+});
+
 export default async function DashboardPage() {
   const user = await requireUser();
   const completed = await getCompletedLessonIds(user.id);
   const earnedBadges = await getUserBadgeIds(user.id);
   const certifiedPaths = await getUserCertificatePathIds(user.id);
+  const session = await readSession();
+  const activeSessions = await getActiveSessions(user.id);
 
   const stats = [
     { label: "Total XP", value: formatNumber(user.xp), icon: "xp-bolt" as const, color: "text-xp-gold" },
@@ -163,6 +197,57 @@ export default async function DashboardPage() {
             );
           })}
         </div>
+      </section>
+
+      {/* Riwayat login */}
+      <section className="mt-10">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="font-display text-lg font-extrabold text-text-primary">
+            Riwayat login
+          </h2>
+          <span className="font-mono text-[11px] text-muted">
+            {activeSessions.length} sesi aktif
+          </span>
+        </div>
+        <div className="divide-y divide-border-primary rounded-card border border-border-primary bg-graphite">
+          {activeSessions.length === 0 ? (
+            <p className="p-5 text-sm text-muted">Belum ada sesi tercatat.</p>
+          ) : (
+            activeSessions.map((item) => (
+              <div
+                key={item.id}
+                className="flex flex-wrap items-center justify-between gap-3 p-4"
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control border border-border-primary bg-elevated text-cyan-bright">
+                    <Icon name="terminal-cli" size={16} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="flex flex-wrap items-center gap-2 font-display text-xs font-bold text-text-primary">
+                      {describeUserAgent(item.userAgent)}
+                      {session?.jti === item.id ? (
+                        <span className="rounded-pill border border-cyan-bright/30 bg-cyan-bright/10 px-2 py-0.5 font-display text-[9px] font-bold text-cyan-bright">
+                          Sesi ini
+                        </span>
+                      ) : null}
+                    </p>
+                    <p className="font-mono text-[10px] text-muted">
+                      {item.ipAddress ?? "IP tidak tercatat"} · aktif{" "}
+                      {dateTimeFormat.format(item.lastUsedAt)}
+                    </p>
+                  </div>
+                </div>
+                <span className="font-mono text-[10px] text-muted">
+                  masuk {dateTimeFormat.format(item.createdAt)}
+                </span>
+              </div>
+            ))
+          )}
+        </div>
+        <p className="mt-2 text-[11px] text-muted">
+          Sesi berlaku 30 hari sejak login. Logout mencabut sesi di perangkat
+          ini, bukan di perangkat lain.
+        </p>
       </section>
     </div>
   );

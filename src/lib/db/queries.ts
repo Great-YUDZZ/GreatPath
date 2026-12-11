@@ -1,6 +1,6 @@
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq, gt } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { badgesEarned, certificates, lessonProgress } from "./schema";
+import { badgesEarned, certificates, lessonProgress, sessions } from "./schema";
 
 /** Query progress yang dipakai halaman katalog, path, dashboard, dan API. */
 
@@ -101,4 +101,30 @@ export async function getLessonDraft(
     // Draft lama atau korup: abaikan saja, user mulai dari starter code.
     return null;
   }
+}
+
+export interface ActiveSession {
+  id: string;
+  userAgent: string | null;
+  ipAddress: string | null;
+  createdAt: Date;
+  lastUsedAt: Date;
+  expiresAt: Date;
+}
+
+/** Sesi login yang masih aktif, untuk halaman riwayat login di dashboard. */
+export async function getActiveSessions(userId: string): Promise<ActiveSession[]> {
+  return db
+    .select({
+      id: sessions.id,
+      userAgent: sessions.userAgent,
+      ipAddress: sessions.ipAddress,
+      createdAt: sessions.createdAt,
+      lastUsedAt: sessions.lastUsedAt,
+      expiresAt: sessions.expiresAt,
+    })
+    .from(sessions)
+    .where(and(eq(sessions.userId, userId), gt(sessions.expiresAt, new Date())))
+    .orderBy(desc(sessions.lastUsedAt))
+    .limit(8);
 }

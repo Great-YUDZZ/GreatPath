@@ -4,8 +4,9 @@ import { setSessionCookie } from "@/lib/auth/cookies";
 import { isSameOriginRequest } from "@/lib/auth/guards";
 import { hashPassword } from "@/lib/auth/password";
 import { rateLimit } from "@/lib/auth/rate-limit";
+import { SESSION_TTL_SECONDS } from "@/lib/auth/session";
 import { db } from "@/lib/db";
-import { users } from "@/lib/db/schema";
+import { sessions, users } from "@/lib/db/schema";
 import { registerSchema } from "@/lib/validation";
 
 export async function POST(request: Request) {
@@ -70,7 +71,16 @@ export async function POST(request: Request) {
     throw err;
   }
 
-  await setSessionCookie({ sub: id, name });
+  const jti = crypto.randomUUID();
+  await db.insert(sessions).values({
+    id: jti,
+    userId: id,
+    userAgent: request.headers.get("user-agent")?.slice(0, 255) ?? null,
+    ipAddress: ip.slice(0, 64),
+    expiresAt: new Date(Date.now() + SESSION_TTL_SECONDS * 1000),
+  });
+
+  await setSessionCookie({ sub: id, name, jti });
   return NextResponse.json(
     { ok: true, user: { id, name, email } },
     { status: 201 },

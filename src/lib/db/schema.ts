@@ -38,6 +38,27 @@ export const users = mysqlTable(
   (t) => [uniqueIndex("users_email_uq").on(t.email)],
 );
 
+/**
+ * Sesi login yang aktif. JWT menyimpan id sesi (jti), sehingga session
+ * bisa dicabut (logout), dihitung masa berlakunya, dan ditampilkan sebagai
+ * riwayat login di dashboard.
+ */
+export const sessions = mysqlTable(
+  "sessions",
+  {
+    id: varchar("id", { length: 36 }).primaryKey(),
+    userId: varchar("user_id", { length: 36 })
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    userAgent: varchar("user_agent", { length: 255 }),
+    ipAddress: varchar("ip_address", { length: 64 }),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    lastUsedAt: timestamp("last_used_at").notNull().defaultNow(),
+    expiresAt: timestamp("expires_at").notNull(),
+  },
+  (t) => [index("sessions_user_idx").on(t.userId)],
+);
+
 export const lessonProgress = mysqlTable(
   "lesson_progress",
   {

@@ -8,7 +8,7 @@
     "build": "node node_modules/next/dist/bin/next build",
     "start": "node node_modules/next/dist/bin/next start",
     "typecheck": "node node_modules/typescript/bin/tsc --noEmit",
-    "test": "node --import tsx --test src/lib/gamification/streak.test.ts src/lib/auth/rate-limit.test.ts src/lib/validation.test.ts",
+    "test": "node --import tsx --test src/lib/gamification/streak.test.ts src/lib/auth/rate-limit.test.ts src/lib/auth/session.test.ts src/lib/validation.test.ts",
     "db:generate": "node node_modules/drizzle-kit/bin.cjs generate",
     "db:migrate": "node --env-file=.env.local node_modules/drizzle-kit/bin.cjs migrate",
     "db:push": "node --env-file=.env.local node_modules/drizzle-kit/bin.cjs push",

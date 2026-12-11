@@ -21,7 +21,7 @@ import type {
 import { isCodeExercise, isQuizExercise } from "@/lib/content/types";
 import type { RunnerResponse } from "@/lib/runner/types";
 import { useRunner } from "@/lib/runner/use-runner";
-import { cn } from "@/lib/utils";
+import { cn, createId } from "@/lib/utils";
 
 interface LessonPlayerProps {
   lesson: Lesson;
@@ -186,7 +186,7 @@ export function LessonPlayer({
     setSubmissions((prev) =>
       [
         {
-          id: crypto.randomUUID(),
+          id: createId(),
           exercise,
           passed,
           message,

@@ -23,9 +23,6 @@ export function Footer() {
           <Link href="/register" className="transition-colors hover:text-text-primary">
             Daftar
           </Link>
-          <span className="font-mono text-muted">
-            Next.js · MariaDB · CodeMirror · Pyodide
-          </span>
         </nav>
       </div>
     </footer>
