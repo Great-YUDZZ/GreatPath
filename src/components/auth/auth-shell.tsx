@@ -17,7 +17,7 @@ export function AuthShell({
   return (
     <div className="mx-auto flex w-full max-w-md flex-col px-4 py-16 sm:py-24">
       <Link href="/" className="mb-8 flex items-center justify-center gap-2.5">
-        <span className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-cta font-display text-sm font-extrabold text-white shadow-[0_3px_0_0_var(--color-cta-shadow)]">
+        <span className="flex h-10 w-10 items-center justify-center rounded-button bg-cta font-display text-sm font-extrabold text-white shadow-[0_3px_0_0_var(--color-cta-shadow)]">
           GP
         </span>
         <span className="font-display text-xl font-extrabold text-text-primary">

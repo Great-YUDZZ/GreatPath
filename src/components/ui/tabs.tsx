@@ -34,14 +34,14 @@ export function Tabs({ tabs, active, onChange, className }: TabsProps) {
             aria-selected={selected}
             onClick={() => onChange(tab.id)}
             className={cn(
-              "relative rounded-[6px] px-3 py-1.5 font-display text-xs font-bold transition-colors",
+              "relative rounded-control px-3 py-1.5 font-display text-xs font-bold transition-colors",
               selected ? "text-text-primary" : "text-muted hover:text-secondary",
             )}
           >
             {selected ? (
               <motion.span
                 layoutId="tab-indicator"
-                className="absolute inset-0 rounded-[6px] border border-border-primary bg-elevated"
+                className="absolute inset-0 rounded-control border border-border-primary bg-elevated"
                 transition={{ type: "spring", stiffness: 500, damping: 40 }}
               />
             ) : null}

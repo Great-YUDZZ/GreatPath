@@ -20,7 +20,7 @@ export function Topbar({ user }: { user: TopbarUser | null }) {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <div className="flex items-center gap-6">
           <Link href="/" className="flex items-center gap-2.5" aria-label="GreatPath home">
-            <span className="flex h-9 w-9 items-center justify-center rounded-[12px] bg-cta font-display text-sm font-extrabold text-white shadow-[0_3px_0_0_var(--color-cta-shadow)]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-button bg-cta font-display text-sm font-extrabold text-white shadow-[0_3px_0_0_var(--color-cta-shadow)]">
               GP
             </span>
             <span className="font-display text-lg font-extrabold tracking-tight text-text-primary">
@@ -62,7 +62,7 @@ export function Topbar({ user }: { user: TopbarUser | null }) {
               {formatNumber(user.xp)}
             </span>
             <span
-              className="hidden h-9 w-9 items-center justify-center rounded-full border border-border-primary bg-elevated font-display text-sm font-extrabold text-cyan-bright sm:flex"
+              className="hidden h-9 w-9 items-center justify-center rounded-pill border border-border-primary bg-elevated font-display text-sm font-extrabold text-cyan-bright sm:flex"
               title={user.name}
             >
               {user.name.charAt(0).toUpperCase()}

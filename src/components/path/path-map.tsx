@@ -77,7 +77,7 @@ export function PathMap({ path, stageStates, completedCounts }: PathMapProps) {
       })}
 
       <div className="relative flex items-center justify-center">
-        <span className="relative z-10 flex h-12 w-12 items-center justify-center rounded-full border-2 border-xp-gold/50 bg-charcoal text-xp-gold">
+        <span className="relative z-10 flex h-12 w-12 items-center justify-center rounded-pill border-2 border-xp-gold/50 bg-charcoal text-xp-gold">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <circle cx="12" cy="8" r="6" />
             <path d="M8.2 13 7 22l5-3 5 3-1.2-9" />

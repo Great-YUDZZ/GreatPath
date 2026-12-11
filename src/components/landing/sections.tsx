@@ -66,7 +66,7 @@ export function PathPreview() {
           >
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -top-16 -right-16 h-48 w-48 rounded-full opacity-0 blur-3xl transition-opacity duration-500 group-hover:opacity-100"
+              className="pointer-events-none absolute -top-16 -right-16 h-48 w-48 rounded-pill opacity-0 blur-3xl transition-opacity duration-500 group-hover:opacity-100"
               style={{
                 background:
                   path.accent === "cyan"

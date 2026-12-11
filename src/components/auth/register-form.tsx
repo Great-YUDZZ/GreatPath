@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 
 /** Form daftar dengan validasi client-side ringan; server tetap validasi ulang. */
 export function RegisterForm() {
@@ -66,10 +67,9 @@ export function RegisterForm() {
         onChange={(e) => setEmail(e.target.value)}
         required
       />
-      <Input
+      <PasswordInput
         label="Password"
         name="password"
-        type="password"
         autoComplete="new-password"
         placeholder="Minimal 8 karakter"
         hint="Minimal 8 karakter, harus ada huruf dan angka."
@@ -77,10 +77,9 @@ export function RegisterForm() {
         onChange={(e) => setPassword(e.target.value)}
         required
       />
-      <Input
+      <PasswordInput
         label="Ulangi Password"
         name="confirm"
-        type="password"
         autoComplete="new-password"
         placeholder="Ketik ulang password"
         value={confirm}

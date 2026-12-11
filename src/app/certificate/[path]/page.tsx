@@ -69,7 +69,7 @@ export default async function CertificatePage({
         />
         <div className="relative flex flex-col items-center text-center">
           <div className="flex items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#166E96] font-display text-xs font-extrabold text-white">
+            <span className="flex h-9 w-9 items-center justify-center rounded-button bg-[#166E96] font-display text-xs font-extrabold text-white">
               GP
             </span>
             <span className="font-display text-lg font-extrabold tracking-tight">

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 
 /** Form masuk. Pesan error selalu jelas dan tidak membocorkan info akun. */
 export function LoginForm({ nextPath }: { nextPath?: string }) {
@@ -53,10 +54,9 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
         onChange={(e) => setEmail(e.target.value)}
         required
       />
-      <Input
+      <PasswordInput
         label="Password"
         name="password"
-        type="password"
         autoComplete="current-password"
         placeholder="Password kamu"
         value={password}

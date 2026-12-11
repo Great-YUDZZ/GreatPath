@@ -13,7 +13,7 @@ export function InlineText({ text }: { text: string }) {
           return (
             <code
               key={index}
-              className="rounded bg-elevated px-1.5 py-0.5 font-mono text-[0.92em] text-cyan-bright"
+              className="rounded-control bg-elevated px-1.5 py-0.5 font-mono text-[0.92em] text-cyan-bright"
             >
               {part.slice(1, -1)}
             </code>
@@ -57,9 +57,9 @@ function CodeBlock({ code, language }: { code: string; language: string }) {
   return (
     <div className="overflow-hidden rounded-control border border-border-primary bg-code-editor">
       <div className="flex items-center gap-2 border-b border-white/5 px-3 py-2">
-        <span className="h-2 w-2 rounded-full bg-heart-coral/70" />
-        <span className="h-2 w-2 rounded-full bg-xp-gold/70" />
-        <span className="h-2 w-2 rounded-full bg-success/70" />
+        <span className="h-2 w-2 rounded-pill bg-heart-coral/70" />
+        <span className="h-2 w-2 rounded-pill bg-xp-gold/70" />
+        <span className="h-2 w-2 rounded-pill bg-success/70" />
         <span className="ml-1 font-mono text-[10px] text-muted">{language}</span>
       </div>
       <pre className="overflow-x-auto p-3.5 font-mono text-[12.5px] leading-relaxed text-text-primary">
@@ -92,7 +92,7 @@ export function TheoryPanel({ blocks }: { blocks: TheoryBlock[] }) {
                     key={i}
                     className="flex gap-2 text-sm leading-relaxed text-secondary"
                   >
-                    <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-bright" />
+                    <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-pill bg-cyan-bright" />
                     <span>
                       <InlineText text={item} />
                     </span>

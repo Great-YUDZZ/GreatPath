@@ -157,11 +157,11 @@ export function Hero() {
 
         {/* Code window mockup */}
         <div data-hero-window className="relative">
-          <div className="rounded-[20px] border border-border-primary bg-code-editor shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
+          <div className="rounded-editor border border-border-primary bg-code-editor shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
             <div className="flex items-center gap-2 border-b border-white/5 px-4 py-3">
-              <span className="h-2.5 w-2.5 rounded-full bg-heart-coral/70" />
-              <span className="h-2.5 w-2.5 rounded-full bg-xp-gold/70" />
-              <span className="h-2.5 w-2.5 rounded-full bg-success/70" />
+              <span className="h-2.5 w-2.5 rounded-pill bg-heart-coral/70" />
+              <span className="h-2.5 w-2.5 rounded-pill bg-xp-gold/70" />
+              <span className="h-2.5 w-2.5 rounded-pill bg-success/70" />
               <span className="ml-2 font-mono text-[11px] text-muted">
                 lesson-01.py
               </span>

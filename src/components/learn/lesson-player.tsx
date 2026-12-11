@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CodeEditor } from "@/components/learn/code-editor";
+import { CongratsDialog } from "@/components/learn/congrats-dialog";
 import { InlineText, TheoryPanel } from "@/components/learn/theory-panel";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Chevron, Icon } from "@/components/ui/icon";
@@ -67,6 +68,7 @@ export function LessonPlayer({
   const [completedAll, setCompletedAll] = useState(alreadyCompleted);
   const [saving, setSaving] = useState(false);
   const [earnedBadges, setEarnedBadges] = useState<CompletionBadge[]>([]);
+  const [congratsOpen, setCongratsOpen] = useState(false);
 
   const active = useMemo(
     () => lesson.exercises.find((e) => e.id === activeId) ?? lesson.exercises[0],
@@ -126,6 +128,7 @@ export function LessonPlayer({
     setResults(nextResults);
 
     if (isExerciseSolved(res, active.tests.length)) {
+      setCongratsOpen(true);
       const allSolved = lesson.exercises.every((exercise) =>
         isExerciseSolved(nextResults[exercise.id], exercise.tests.length),
       );
@@ -266,7 +269,10 @@ export function LessonPlayer({
                   key={exercise.id}
                   role="tab"
                   aria-selected={selected}
-                  onClick={() => setActiveId(exercise.id)}
+                  onClick={() => {
+                    setActiveId(exercise.id);
+                    setCongratsOpen(false);
+                  }}
                   className={cn(
                     "flex items-center gap-1.5 rounded-control border px-3 py-1.5 font-display text-xs font-bold transition-colors",
                     selected
@@ -312,7 +318,7 @@ export function LessonPlayer({
                   disabled={isRunning}
                 >
                   {isRunning ? (
-                    <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/25 border-t-white" />
+                    <span className="h-3.5 w-3.5 animate-spin rounded-pill border-2 border-white/25 border-t-white" />
                   ) : (
                     <Icon name="play-run" size={15} />
                   )}
@@ -422,20 +428,40 @@ export function LessonPlayer({
                           : "border-danger/25 bg-danger-bg/50",
                       )}
                     >
-                      <p className="flex items-center gap-2 font-display text-xs font-bold">
+                      <div className="flex items-center gap-2">
                         <Icon
                           name={test.passed ? "check-complete" : "quiz-check"}
                           size={14}
                           className={test.passed ? "text-success" : "text-danger"}
                         />
-                        <span className={test.passed ? "text-success" : "text-danger"}>
+                        <p
+                          className={cn(
+                            "min-w-0 flex-1 font-display text-xs font-bold",
+                            test.passed ? "text-success" : "text-danger",
+                          )}
+                        >
                           {test.name}
+                        </p>
+                        <span
+                          className={cn(
+                            "rounded-pill border px-2 py-0.5 font-display text-[9px] font-extrabold tracking-wide uppercase",
+                            test.passed
+                              ? "border-success/30 bg-success/10 text-success"
+                              : "border-danger/30 bg-danger/10 text-danger",
+                          )}
+                        >
+                          {test.passed ? "Lolos" : "Gagal"}
                         </span>
-                      </p>
+                      </div>
                       {!test.passed && test.message ? (
-                        <pre className="mt-1.5 overflow-x-auto whitespace-pre-wrap font-mono text-[11px] leading-relaxed text-danger/90">
-                          {test.message}
-                        </pre>
+                        <div className="mt-1.5 rounded-control bg-black/25 p-2">
+                          <p className="mb-0.5 font-mono text-[9px] tracking-wide text-danger/70 uppercase">
+                            Pesan error
+                          </p>
+                          <pre className="overflow-x-auto whitespace-pre-wrap font-mono text-[11px] leading-relaxed text-danger/90">
+                            {test.message}
+                          </pre>
+                        </div>
                       ) : null}
                     </li>
                   ))}
@@ -549,6 +575,21 @@ export function LessonPlayer({
               </motion.div>
             ) : null}
           </AnimatePresence>
+
+          <CongratsDialog
+            open={congratsOpen}
+            onClose={() => setCongratsOpen(false)}
+            onNext={
+              !isLastExercise
+                ? () => {
+                    setCongratsOpen(false);
+                    const next = lesson.exercises[activeIndex + 1];
+                    if (next) setActiveId(next.id);
+                  }
+                : undefined
+            }
+            description={`${active.tests.length} test case berhasil untuk "${active.title}". Kerja bagus!`}
+          />
         </section>
       </div>
     </div>
