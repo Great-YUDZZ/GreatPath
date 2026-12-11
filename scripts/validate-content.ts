@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { getPaths } from "../src/lib/content/loader";
-import type { Exercise, LearningPath } from "../src/lib/content/types";
+import { isQuizExercise } from "../src/lib/content/types";
+import type { CodeExercise, LearningPath } from "../src/lib/content/types";
 
 /**
  * Validator kurikulum GreatPath.
@@ -20,7 +21,7 @@ function fail(message: string) {
 }
 
 /** Jalankan solusi Python + test-nya di python3 lokal. */
-function checkPythonExercise(exercise: Exercise): string | null {
+function checkPythonExercise(exercise: CodeExercise): string | null {
   const tests = exercise.tests.map((t) => `exec(${JSON.stringify(t.code)}, _ns)`).join("\n");
   const script = `
 import io, contextlib, json
@@ -45,7 +46,7 @@ ${tests}
 }
 
 /** Jalankan solusi JavaScript + test-nya di Node dengan harness yang sama seperti worker. */
-async function checkJsExercise(exercise: Exercise): Promise<string | null> {
+async function checkJsExercise(exercise: CodeExercise): Promise<string | null> {
   const logs: string[] = [];
   const fakeConsole = {
     log: (...args: unknown[]) => logs.push(args.map((a) => String(a)).join(" ")),
@@ -121,10 +122,31 @@ async function checkPath(path: LearningPath) {
         }
         exerciseIds.add(exercise.id);
 
+        if (exercise.hints.length === 0) {
+          warnings.push(`${where}/${exercise.id}: tanpa hint.`);
+        }
+
+        if (isQuizExercise(exercise)) {
+          // Quiz: opsi cukup, id unik, jawaban benar ada di opsi, ada penjelasan.
+          if (exercise.options.length < 2) {
+            fail(`${where}/${exercise.id}: quiz butuh minimal 2 opsi.`);
+          }
+          const optionIds = new Set(exercise.options.map((o) => o.id));
+          if (optionIds.size !== exercise.options.length) {
+            fail(`${where}/${exercise.id}: id opsi quiz duplikat.`);
+          }
+          if (!optionIds.has(exercise.correctOptionId)) {
+            fail(`${where}/${exercise.id}: correctOptionId tidak ada di opsi.`);
+          }
+          if (!exercise.explanation.trim()) {
+            fail(`${where}/${exercise.id}: quiz tanpa penjelasan.`);
+          }
+          continue;
+        }
+
         if (!exercise.starterCode.trim()) fail(`${where}/${exercise.id}: starterCode kosong.`);
         if (!exercise.solution.trim()) fail(`${where}/${exercise.id}: solution kosong.`);
         if (exercise.tests.length === 0) fail(`${where}/${exercise.id}: tidak ada test.`);
-        if (exercise.hints.length === 0) warnings.push(`${where}/${exercise.id}: tanpa hint.`);
 
         // Solusi harus lolos test-nya sendiri.
         if (exercise.tests.length > 0 && exercise.solution.trim()) {

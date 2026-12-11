@@ -94,6 +94,26 @@ if (JSON.stringify(lines) !== JSON.stringify(["Halo!", "Aku sedang belajar JavaS
             "Urutan baris penting.",
           ],
         },
+        {
+          id: "js-1-1-quiz1",
+          kind: "quiz",
+          title: "Tebak typeof",
+          instructions: "Apa output kode berikut?",
+          codeContext: `console.log(typeof "123");`,
+          options: [
+            { id: "a", text: "number" },
+            { id: "b", text: "string" },
+            { id: "c", text: "boolean" },
+            { id: "d", text: "undefined" },
+          ],
+          correctOptionId: "b",
+          explanation:
+            '"123" memakai tanda kutip sehingga bertipe string. Tanpa tanda kutip, 123 adalah number.',
+          hints: [
+            "Tanda kutip menentukan tipe.",
+            "typeof memberi nama tipe dalam bentuk string.",
+          ],
+        },
       ],
     },
     {

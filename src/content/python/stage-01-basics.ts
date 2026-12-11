@@ -112,6 +112,26 @@ assert lines == ["Halo!", "Aku sedang belajar Python."], f"Output belum tepat: {
             'Baris kedua berisi print("Selesai!").',
           ],
         },
+        {
+          id: "py-1-1-quiz1",
+          kind: "quiz",
+          title: "Tebak output",
+          instructions: "Apa yang ditampilkan kode berikut?",
+          codeContext: `print("2 + 3")`,
+          options: [
+            { id: "a", text: "5" },
+            { id: "b", text: "2 + 3" },
+            { id: "c", text: "23" },
+            { id: "d", text: "Error" },
+          ],
+          correctOptionId: "b",
+          explanation:
+            'Teks di dalam tanda kutip dicetak apa adanya. Python tidak menghitung "2 + 3" karena itu string, bukan ekspresi angka.',
+          hints: [
+            "Perhatikan tanda kutipnya.",
+            "Angka di dalam string tidak dijumlahkan.",
+          ],
+        },
       ],
     },
     {

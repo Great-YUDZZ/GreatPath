@@ -53,7 +53,7 @@ const calloutStyles = {
   },
 } as const;
 
-function CodeBlock({ code, language }: { code: string; language: string }) {
+export function CodeBlock({ code, language }: { code: string; language: string }) {
   return (
     <div className="overflow-hidden rounded-control border border-border-primary bg-code-editor">
       <div className="flex items-center gap-2 border-b border-white/5 px-3 py-2">

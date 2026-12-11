@@ -21,16 +21,47 @@ export interface TestCase {
   hidden?: boolean;
 }
 
-export interface Exercise {
+interface ExerciseBase {
   id: string;
   title: string;
   /** Instruksi latihan dalam markdown ringan. */
   instructions: string;
+  hints: string[];
+}
+
+/** Latihan menulis kode, divalidasi lewat test case. */
+export interface CodeExercise extends ExerciseBase {
+  kind?: "code";
   starterCode: string;
-  /** Solusi resmi, hanya ditampilkan setelah user menyerah. */
+  /** Solusi resmi, ditampilkan di tab Analisis Solusi. */
   solution: string;
   tests: TestCase[];
-  hints: string[];
+}
+
+export interface QuizOption {
+  id: string;
+  text: string;
+}
+
+/** Soal pilihan ganda untuk mengecek pemahaman sebelum/sesudah latihan. */
+export interface QuizExercise extends ExerciseBase {
+  kind: "quiz";
+  /** Potongan kode yang ditampilkan sebagai konteks soal. */
+  codeContext?: string;
+  options: QuizOption[];
+  correctOptionId: string;
+  /** Penjelasan yang muncul setelah user menjawab. */
+  explanation: string;
+}
+
+export type Exercise = CodeExercise | QuizExercise;
+
+export function isQuizExercise(exercise: Exercise): exercise is QuizExercise {
+  return exercise.kind === "quiz";
+}
+
+export function isCodeExercise(exercise: Exercise): exercise is CodeExercise {
+  return exercise.kind !== "quiz";
 }
 
 export type TheoryBlock =
