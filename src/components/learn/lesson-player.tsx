@@ -12,6 +12,12 @@ import {
 } from "@/components/learn/theory-panel";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Chevron, Icon } from "@/components/ui/icon";
+import {
+  WebPreview,
+  makeRunId,
+  type WebCheckRequest,
+  type WebCheckResult,
+} from "@/components/learn/web-preview";
 import { useToast } from "@/components/ui/toast";
 import type {
   Language,
@@ -115,6 +121,8 @@ export function LessonPlayer({
   const [saving, setSaving] = useState(false);
   const [earnedBadges, setEarnedBadges] = useState<CompletionBadge[]>([]);
   const [congratsOpen, setCongratsOpen] = useState(false);
+  const [webCheck, setWebCheck] = useState<WebCheckRequest | null>(null);
+  const webRunExerciseRef = useRef<Record<string, string>>({});
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle");
   const autosaveMounted = useRef(false);
 
@@ -124,6 +132,8 @@ export function LessonPlayer({
   );
   const activeIndex = lesson.exercises.findIndex((e) => e.id === active?.id);
   const isLastExercise = activeIndex === lesson.exercises.length - 1;
+  const isWeb =
+    language === "html" || language === "css" || language === "jsx";
 
   const activeCodeResult =
     active && isCodeExercise(active) ? results[active.id] : undefined;
@@ -266,6 +276,49 @@ export function LessonPlayer({
       ...prev,
       [active.id]: { selected: optionId, submitted: false },
     }));
+  }
+
+  function checkWebCode() {
+    if (!active || !isCodeExercise(active)) return;
+    const runId = makeRunId();
+    webRunExerciseRef.current[runId] = active.id;
+    setWebCheck({
+      runId,
+      tests: active.tests.map(({ id, name, code }) => ({ id, name, code })),
+    });
+  }
+
+  function handleWebCheckResult(runId: string, result: WebCheckResult) {
+    const exerciseId = webRunExerciseRef.current[runId];
+    if (!exerciseId) return;
+    delete webRunExerciseRef.current[runId];
+
+    const exercise = lesson.exercises.find((e) => e.id === exerciseId);
+    if (!exercise || !isCodeExercise(exercise)) return;
+
+    const mapped: RunnerResponse = {
+      ok: result.ok,
+      output: result.output,
+      error: result.error,
+      tests: result.tests,
+      timedOut: result.timedOut,
+    };
+    const nextResults = { ...results, [exerciseId]: mapped };
+    setResults(nextResults);
+
+    const solved = isCodeSolved(mapped, exercise.tests.length);
+    addSubmission(
+      exercise.title,
+      solved,
+      solved ? undefined : mapped.error ?? mapped.tests.find((t) => !t.passed)?.message,
+    );
+
+    if (solved) {
+      setCongratsOpen(true);
+      if (allSolved(nextResults, quizState) && !completedAll) {
+        void completeLesson();
+      }
+    }
   }
 
   function submitQuiz() {
@@ -818,30 +871,56 @@ export function LessonPlayer({
                 </>
               ) : (
                 <>
-                  {/* CODE EXERCISE */}
-                  <CodeEditor
-                    value={codes[active.id] ?? ""}
-                    onChange={updateCode}
-                    language={language}
-                    height="240px"
-                    ariaLabel={`Editor latihan ${activeIndex + 1}`}
-                  />
+                  {/* CODE EXERCISE: web = editor + preview, lainnya = editor + worker */}
+                  {isWeb ? (
+                    <div className="flex flex-col gap-3">
+                      <CodeEditor
+                        value={codes[active.id] ?? ""}
+                        onChange={updateCode}
+                        language={language}
+                        height="220px"
+                        ariaLabel={`Editor latihan ${activeIndex + 1}`}
+                      />
+                      <WebPreview
+                        language={language}
+                        code={codes[active.id] ?? ""}
+                        previewHtml={active.previewHtml}
+                        checkRequest={webCheck}
+                        onCheckResult={handleWebCheckResult}
+                        height={240}
+                      />
+                    </div>
+                  ) : (
+                    <CodeEditor
+                      value={codes[active.id] ?? ""}
+                      onChange={updateCode}
+                      language={language}
+                      height="240px"
+                      ariaLabel={`Editor latihan ${activeIndex + 1}`}
+                    />
+                  )}
 
                   <div className="mt-3 flex flex-wrap items-center gap-2">
+                    {!isWeb ? (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={runCode}
+                        disabled={isRunning}
+                      >
+                        {isRunning ? (
+                          <span className="h-3.5 w-3.5 animate-spin rounded-pill border-2 border-white/25 border-t-white" />
+                        ) : (
+                          <Icon name="play-run" size={15} />
+                        )}
+                        Run
+                      </Button>
+                    ) : null}
                     <Button
-                      variant="secondary"
                       size="sm"
-                      onClick={runCode}
-                      disabled={isRunning}
+                      onClick={isWeb ? checkWebCode : checkCode}
+                      disabled={isRunning || saving}
                     >
-                      {isRunning ? (
-                        <span className="h-3.5 w-3.5 animate-spin rounded-pill border-2 border-white/25 border-t-white" />
-                      ) : (
-                        <Icon name="play-run" size={15} />
-                      )}
-                      Run
-                    </Button>
-                    <Button size="sm" onClick={checkCode} disabled={isRunning || saving}>
                       <Icon name="quiz-check" size={15} />
                       {saving ? "Menyimpan..." : "Check"}
                     </Button>

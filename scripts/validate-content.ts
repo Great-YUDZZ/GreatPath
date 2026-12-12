@@ -1,7 +1,10 @@
 import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { JSDOM } from "jsdom";
 import { getPaths } from "../src/lib/content/loader";
 import { isQuizExercise } from "../src/lib/content/types";
-import type { CodeExercise, LearningPath } from "../src/lib/content/types";
+import type { CodeExercise, Language, LearningPath } from "../src/lib/content/types";
+import { buildPreviewDocument, compileJsx } from "../src/lib/runner/web-preview";
 
 /**
  * Validator kurikulum GreatPath.
@@ -42,6 +45,56 @@ ${tests}
   } catch (err) {
     const e = err as { stderr?: string; message?: string };
     return (e.stderr || e.message || "gagal").trim().split("\n").slice(-4).join("\n");
+  }
+}
+
+/** Jalankan solusi HTML/CSS/React di jsdom, memakai harness preview yang sama. */
+async function checkWebExercise(
+  exercise: CodeExercise,
+  language: Language,
+  reactRuntime: string,
+): Promise<string | null> {
+  const compiled =
+    language === "jsx" ? compileJsx(exercise.solution) : { code: exercise.solution };
+  if (compiled.error) return compiled.error;
+
+  const doc = buildPreviewDocument({
+    language,
+    code: compiled.code ?? "",
+    previewHtml: exercise.previewHtml,
+    tests: exercise.tests.map(({ id, name, code }) => ({ id, name, code })),
+    reactRuntime,
+    runId: "validate",
+  });
+
+  const dom = new JSDOM(doc, {
+    runScripts: "dangerously",
+    pretendToBeVisual: true,
+    url: "http://localhost/",
+  });
+
+  try {
+    const result = await new Promise<{
+      results?: Array<{ name: string; passed: boolean; message?: string }>;
+    } | null>((resolve) => {
+      const timer = setTimeout(() => resolve(null), 6000);
+      dom.window.addEventListener("message", (event: MessageEvent) => {
+        const data = (event as MessageEvent).data;
+        if (data && data.type === "gp-web-result") {
+          clearTimeout(timer);
+          resolve(data);
+        }
+      });
+    });
+
+    if (!result) return "tidak ada hasil test dalam 6 detik";
+    const failed = (result.results ?? []).filter((r) => !r.passed);
+    if (failed.length > 0) {
+      return failed.map((r) => `${r.name}: ${r.message}`).join("\n");
+    }
+    return null;
+  } finally {
+    dom.window.close();
   }
 }
 
@@ -150,10 +203,26 @@ async function checkPath(path: LearningPath) {
 
         // Solusi harus lolos test-nya sendiri.
         if (exercise.tests.length > 0 && exercise.solution.trim()) {
-          const problem =
-            path.language === "python"
-              ? checkPythonExercise(exercise)
-              : await checkJsExercise(exercise);
+          const language = path.language;
+          let problem: string | null;
+          if (language === "python") {
+            problem = checkPythonExercise(exercise);
+          } else if (language === "javascript") {
+            problem = await checkJsExercise(exercise);
+          } else {
+            // HTML/CSS/JSX divalidasi di jsdom dengan harness preview yang sama.
+            const reactRuntime =
+              language === "jsx"
+                ? existsSync("public/preview/react-preview.js")
+                  ? readFileSync("public/preview/react-preview.js", "utf8")
+                  : ""
+                : "";
+            if (language === "jsx" && !reactRuntime) {
+              problem = "public/preview/react-preview.js belum dibuat (npm run build:preview).";
+            } else {
+              problem = await checkWebExercise(exercise, language, reactRuntime);
+            }
+          }
           if (problem) {
             fail(
               `${where}/${exercise.id}: solusi tidak lolos test.\n      ${problem.replace(/\n/g, "\n      ")}`,

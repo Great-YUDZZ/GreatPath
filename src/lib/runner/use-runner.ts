@@ -12,7 +12,7 @@ import type { RunnerRequest, RunnerResponse } from "@/lib/runner/types";
  *   melewati batas (mencegah infinite loop membekukan halaman).
  */
 
-const TIMEOUT_MS: Record<Language, number> = {
+const TIMEOUT_MS: Partial<Record<Language, number>> = {
   python: 12_000,
   javascript: 6_000,
 };
@@ -20,6 +20,8 @@ const TIMEOUT_MS: Record<Language, number> = {
 export type RunnerStatus = "idle" | "running";
 
 export function useRunner(language: Language) {
+  // HTML/CSS/JSX memakai WebPreview (iframe), bukan worker eksekusi.
+  const isExecutable = language === "python" || language === "javascript";
   const workerRef = useRef<Worker | null>(null);
   const pendingRef = useRef<((res: RunnerResponse) => void) | null>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -70,6 +72,7 @@ export function useRunner(language: Language) {
 
   // Warmup saat mount, cleanup saat unmount / ganti bahasa.
   useEffect(() => {
+    if (!isExecutable) return;
     const worker = createWorker();
     worker.postMessage({ type: "warmup" });
     return () => {
@@ -82,11 +85,20 @@ export function useRunner(language: Language) {
       pendingRef.current = null;
       setStatus("idle");
     };
-  }, [createWorker]);
+  }, [createWorker, isExecutable]);
 
   const run = useCallback(
     (request: Omit<RunnerRequest, "language">): Promise<RunnerResponse> => {
       return new Promise<RunnerResponse>((resolve) => {
+        if (!isExecutable) {
+          resolve({
+            ok: false,
+            output: "",
+            error: "Bahasa ini memakai preview web, bukan worker eksekusi.",
+            tests: [],
+          });
+          return;
+        }
         if (pendingRef.current) {
           resolve({
             ok: false,
@@ -112,12 +124,12 @@ export function useRunner(language: Language) {
               "Waktu eksekusi habis. Kemungkinan ada infinite loop, worker dihentikan.",
             tests: [],
           });
-        }, TIMEOUT_MS[language]);
+        }, TIMEOUT_MS[language] ?? 6_000);
 
         worker.postMessage({ ...request, language });
       });
     },
-    [createWorker, finish, language],
+    [createWorker, finish, language, isExecutable],
   );
 
   return { run, status, isRunning: status === "running" };

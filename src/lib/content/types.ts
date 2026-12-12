@@ -6,8 +6,8 @@
  * lewat git, dan progress user cukup menyimpan `lessonId`.
  */
 
-export type PathSlug = "python" | "javascript";
-export type Language = "python" | "javascript";
+export type PathSlug = "python" | "javascript" | "html" | "css" | "react";
+export type Language = "python" | "javascript" | "html" | "css" | "jsx";
 
 export interface TestCase {
   id: string;
@@ -36,6 +36,11 @@ export interface CodeExercise extends ExerciseBase {
   /** Solusi resmi, ditampilkan di tab Analisis Solusi. */
   solution: string;
   tests: TestCase[];
+  /**
+   * HTML scaffold untuk latihan CSS: CSS user ditempel ke dokumen ini.
+   * Kalau kosong, preview memakai scaffold default.
+   */
+  previewHtml?: string;
 }
 
 export interface QuizOption {

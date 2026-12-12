@@ -1,5 +1,7 @@
 "use client";
 
+import { css } from "@codemirror/lang-css";
+import { html } from "@codemirror/lang-html";
 import { javascript } from "@codemirror/lang-javascript";
 import { python } from "@codemirror/lang-python";
 import CodeMirror from "@uiw/react-codemirror";
@@ -12,6 +14,22 @@ interface CodeEditorProps {
   height?: string;
   readOnly?: boolean;
   ariaLabel?: string;
+}
+
+function languageExtension(language: Language) {
+  switch (language) {
+    case "python":
+      return python();
+    case "html":
+      return html();
+    case "css":
+      return css();
+    case "jsx":
+      return javascript({ jsx: true });
+    case "javascript":
+    default:
+      return javascript();
+  }
 }
 
 /** Editor kode CodeMirror 6 dengan tema gelap yang selaras PathForge. */
@@ -34,7 +52,7 @@ export function CodeEditor({
         theme="dark"
         readOnly={readOnly}
         onChange={onChange}
-        extensions={[language === "python" ? python() : javascript()]}
+        extensions={[languageExtension(language)]}
         basicSetup={{
           lineNumbers: true,
           foldGutter: false,

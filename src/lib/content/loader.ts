@@ -1,5 +1,8 @@
+import { cssPath } from "@/content/css";
+import { htmlPath } from "@/content/html";
 import { javascriptPath } from "@/content/javascript";
 import { pythonPath } from "@/content/python";
+import { reactPath } from "@/content/react";
 import type { Language, LearningPath, Lesson, Stage } from "./types";
 
 /**
@@ -7,7 +10,7 @@ import type { Language, LearningPath, Lesson, Stage } from "./types";
  * sinkron dan bisa dipanggil dari Server Component tanpa query database.
  */
 
-const PATHS: LearningPath[] = [pythonPath, javascriptPath];
+const PATHS: LearningPath[] = [pythonPath, javascriptPath, htmlPath, cssPath, reactPath];
 
 export function getPaths(): LearningPath[] {
   return PATHS;
@@ -118,5 +121,12 @@ export function isLessonUnlocked(
 }
 
 export function getLanguageLabel(language: Language): string {
-  return language === "python" ? "Python" : "JavaScript";
+  const labels: Record<Language, string> = {
+    python: "Python",
+    javascript: "JavaScript",
+    html: "HTML",
+    css: "CSS",
+    jsx: "React JSX",
+  };
+  return labels[language];
 }
